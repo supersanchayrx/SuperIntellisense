@@ -1,0 +1,34 @@
+{
+  "name": "supersanchayintellisense",
+  "displayName": "supersanchayintellisense Language Server",
+  "publisher": "SuperSanchay",
+  "description": "Custom Python IntelliSense Engine",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "activationEvents": [
+    "onLanguage:python"
+  ],
+  "main": "./client/extension.js",
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "python",
+        "extensions": [
+          ".py"
+        ],
+        "aliases": [
+          "Python",
+          "python"
+        ]
+      }
+    ]
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  }
+}
