@@ -1,5 +1,7 @@
 # SuperIntellisense
 
+(_Although the name is Super-Intellisense this is relatively very grounded and not as powerful/intelligent implementation of Intellisense. This was made just to fuel my curiosity about how LSP based suggestions work on text editors like monaco/vscode and other editors. Planning to make a simple plugin for **Notepad++**_)
+
 A Python-based implementation of an IntelliSense-like engine using the **Language Server Protocol (LSP)** for VS Code.
 
 This project has two parts:
