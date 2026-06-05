@@ -2,13 +2,42 @@
 
 (_Although the name is Super-Intellisense this is relatively very grounded and not as powerful/intelligent implementation of Intellisense. This was made just to fuel my curiosity about how LSP based suggestions work on text editors like monaco/vscode and other editors. Planning to make a simple plugin for **Notepad++**_)
 
-A Python-based implementation of an IntelliSense-like engine using the **Language Server Protocol (LSP)** for VS Code.
+A custom implementation of an IntelliSense-like engine using the **Language Server Protocol (LSP)** for VS Code.
+
+## Branches
+
+| Branch | Server Language | Description |
+|--------|----------------|-------------|
+| **`main`** | Python | The original LSP server written in Python (`server/server.py`) |
+| **`Go-Version`** | Go | The LSP server rewritten in Go (`server/main.go`) — compiles to a single binary, no Python needed |
+
+To switch to the Go version:
+```bash
+git checkout Go-Version
+```
+
+To switch back to the Python version:
+```bash
+git checkout main
+```
 
 This project has two parts:
-- **`server/`** — A Python LSP server that handles requests (completions, etc.)
+- **`server/`** — The LSP server that handles requests (completions, etc.)
 - **`vscode-extension/`** — A VS Code extension (the LSP client) that spawns the server and communicates with it over stdin/stdout
 
+## Demo
+
+All completions showing up when you press Ctrl+Space in a `.py` file:
+
+![All completions](imgResc/Screenshot%202026-06-05%20113348.png)
+
+Filtered completions as you type:
+
+![Filtered completions](imgResc/Screenshot%202026-06-05%20113316.png)
+
 ## Folder Structure
+
+### Python version (`main` branch)
 
 ```
 LanguageServerProtocol/
@@ -27,9 +56,32 @@ LanguageServerProtocol/
 └── README.md
 ```
 
-> **Important:** The `server/` folder must be a sibling of `vscode-extension/`. The extension locates the server using a relative path (`../server/server.py`), so if you move things around, it will break.
+### Go version (`Go-Version` branch)
+
+```
+LanguageServerProtocol/
+├── server/
+│   ├── main.go                # The LSP server (Go)
+│   ├── go.mod                 # Go module file
+│   └── server.exe             # Compiled binary (built with go build)
+├── vscode-extension/
+│   ├── .vscode/
+│   │   └── launch.json
+│   ├── client/
+│   │   └── extension.js       # Same client, just spawns server.exe instead of python
+│   ├── package.json
+│   └── node_modules/
+├── Test/
+│   └── test1.py
+├── .gitignore
+└── README.md
+```
+
+> **Important:** The `server/` folder must be a sibling of `vscode-extension/`. The extension locates the server using a relative path, so if you move things around, it will break.
 
 ## Prerequisites
+
+### Python version (`main` branch)
 
 1. **Node.js** — Download and install from [nodejs.org](https://nodejs.org/). This also installs `npm`.
 2. **Python** — Must be accessible from your terminal via the `python` command. Verify with:
@@ -37,6 +89,14 @@ LanguageServerProtocol/
    python --version
    ```
    If this doesn't work, make sure Python is added to your system PATH.
+
+### Go version (`Go-Version` branch)
+
+1. **Node.js** — Same as above.
+2. **Go** — Download and install from [go.dev](https://go.dev/dl/). Verify with:
+   ```
+   go version
+   ```
 
 ## Setup
 
@@ -46,21 +106,33 @@ LanguageServerProtocol/
    cd SuperIntellisense
    ```
 
-2. Install the npm dependencies for the VS Code extension:
+2. (Optional) Switch to the Go version:
+   ```bash
+   git checkout Go-Version
+   ```
+
+3. If you're on the **Go version**, build the server binary:
+   ```bash
+   cd server
+   go build -o server.exe .
+   cd ..
+   ```
+
+4. Install the npm dependencies for the VS Code extension:
    ```bash
    cd vscode-extension
    npm install
    ```
    This installs `vscode-languageclient`, which is the library that handles LSP communication on the client side.
 
-3. Open the `vscode-extension` folder in VS Code:
+5. Open the `vscode-extension` folder in VS Code:
    ```bash
    code vscode-extension
    ```
 
-4. Press **F5** to launch the Extension Development Host (a new VS Code window with your extension loaded).
+6. Press **F5** to launch the Extension Development Host (a new VS Code window with your extension loaded).
 
-5. In the new window, open any `.py` file (e.g., the `Test/test1.py` file from this repo) and press **Ctrl+Space** to see completions from your server.
+7. In the new window, open any `.py` file (e.g., the `Test/test1.py` file from this repo) and press **Ctrl+Space** to see completions from your server.
 
 ## How It Works
 
@@ -69,10 +141,10 @@ You press Ctrl+Space in a .py file
         │
         ▼
 VS Code extension (extension.js)
-        │  spawns python server.py as a child process
+        │  spawns the server as a child process
         │  communicates via stdin/stdout using JSON-RPC
         ▼
-Python LSP Server (server.py)
+LSP Server (server.py or server.exe)
         │  parses the JSON-RPC request
         │  handles "textDocument/completion"
         │  returns a list of Python keywords
@@ -85,7 +157,7 @@ The extension uses the `vscode-languageclient` library which implements the clie
 ### LSP Lifecycle
 
 1. Extension activates when a Python file is opened (`onLanguage:python`)
-2. `extension.js` spawns `server.py` as a child process
+2. `extension.js` spawns the server as a child process
 3. The client sends an `initialize` request → server responds with its capabilities
 4. Client sends `initialized` notification → server is now ready
 5. When you trigger completions, the client sends `textDocument/completion` → server responds with keyword suggestions
