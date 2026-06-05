@@ -11,17 +11,17 @@ const {
 
 // vscode calls this method once when the extension is activated
 function activate(context) {
-    const serverScript = path.join(
+    const serverBinary = path.join(
         context.extensionPath, // context.extensionPath is the path provided by vscode its the folder where our extension is currently
         //basically path to server
         "..",
         "server",
-        "server.py"
+        "server.exe"
     );
 
     //this function is called by language client when its ready to start 
     const serverOptions = () => {
-        const serverProcess = cp.spawn("python", [serverScript]); // spawns python server.py (serverScript) as child process
+        const serverProcess = cp.spawn(serverBinary); // spawns the compiled Go binary as child process
         return Promise.resolve({
             reader: serverProcess.stdout,
             writer: serverProcess.stdin
